@@ -1,0 +1,21 @@
+# Ignore virtual environments
+venv/
+**/venv/
+.venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+.idea/
+
+# Environment files
+.env
+
+# OS files
+Thumbs.db
+.DS_Store

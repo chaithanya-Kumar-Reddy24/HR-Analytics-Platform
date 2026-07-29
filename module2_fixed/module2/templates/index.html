@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HR Analytics — Module 2: Workforce Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07090f; --s1:#0e1220; --s2:#141929; --s3:#1a2035;
+  --border:#222b45; --accent:#5b8dee; --a2:#a78bfa; --a3:#34d399;
+  --warn:#fbbf24; --danger:#f87171; --text:#dde1f0; --muted:#6272a4;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;font-size:14px;}
+header{background:var(--s1);border-bottom:1px solid var(--border);padding:0 1.5rem;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--accent),var(--a2));display:flex;align-items:center;justify-content:center;font-size:14px;}
+.app-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:-0.3px;}
+.mod-badge{font-size:10px;font-weight:600;background:rgba(91,141,238,0.15);color:var(--accent);border:1px solid rgba(91,141,238,0.3);padding:2px 8px;border-radius:20px;}
+.dept-select{margin-left:auto;background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 10px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;}
+
+/* Nav tabs */
+.nav{background:var(--s1);border-bottom:1px solid var(--border);display:flex;padding:0 1.5rem;gap:4px;}
+.tab{padding:10px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* Page sections */
+.page{display:none;padding:1.5rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+
+/* KPI row */
+.kpi-row{display:grid;gap:1rem;margin-bottom:1.5rem;}
+.kpi-row.cols-4{grid-template-columns:repeat(4,1fr);}
+.kpi-row.cols-3{grid-template-columns:repeat(3,1fr);}
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.3rem;}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;line-height:1;}
+.kpi-lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.7px;}
+.kpi-sub{font-size:11px;margin-top:6px;}
+.c-accent{color:var(--accent);} .c-green{color:var(--a3);} .c-warn{color:var(--warn);} .c-danger{color:var(--danger);} .c-purple{color:var(--a2);}
+
+/* Grid layouts */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:1rem;color:var(--text);letter-spacing:.2px;}
+
+/* Bar chart */
+.bar-chart{display:flex;flex-direction:column;gap:8px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-label{font-size:12px;color:var(--muted);min-width:110px;text-align:right;}
+.bar-track{flex:1;height:8px;background:var(--s3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width .7s ease;}
+.bar-val{font-size:11px;color:var(--muted);min-width:34px;font-family:'Syne',sans-serif;}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse;font-size:12px;}
+.data-table th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500;}
+.data-table td{padding:8px 10px;border-bottom:1px solid rgba(34,43,69,.5);}
+.data-table tr:hover td{background:var(--s2);}
+.risk-pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;}
+.risk-critical{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.25);}
+.risk-high{background:rgba(251,191,36,.12);color:var(--warn);border:1px solid rgba(251,191,36,.25);}
+.risk-medium{background:rgba(91,141,238,.12);color:var(--accent);border:1px solid rgba(91,141,238,.25);}
+.risk-low{background:rgba(52,211,153,.12);color:var(--a3);border:1px solid rgba(52,211,153,.25);}
+.trend-up::before{content:'↑ ';color:var(--a3);}
+.trend-down::before{content:'↓ ';color:var(--danger);}
+.trend-stable::before{content:'→ ';color:var(--warn);}
+
+/* Skill gap */
+.gap-dept{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.8rem;}
+.gap-dept-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;}
+.gap-dept-name{font-weight:600;font-size:13px;}
+.gap-avg{font-size:11px;color:var(--muted);}
+.skill-bars{display:flex;flex-direction:column;gap:6px;}
+.skill-bar-row{display:flex;align-items:center;gap:8px;}
+.skill-name{font-size:11px;min-width:120px;color:var(--muted);}
+.skill-track{flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.skill-fill{height:100%;border-radius:3px;background:var(--a2);}
+.skill-pct{font-size:10px;color:var(--muted);min-width:32px;}
+
+/* Forecast cards */
+.forecast-card{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.fc-header{display:flex;justify-content:space-between;margin-bottom:1rem;}
+.fc-dept{font-weight:600;font-size:13px;}
+.fc-rate{font-size:11px;color:var(--muted);}
+.fc-years{display:flex;gap:8px;}
+.fc-year{flex:1;background:var(--s1);border-radius:8px;padding:8px;text-align:center;}
+.fc-year-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.fc-year-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--accent);}
+.fc-year-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+
+.loading-msg{text-align:center;padding:3rem;color:var(--muted);}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Donut placeholder */
+.donut-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:.5rem;}
+.donut-item{display:flex;align-items:center;gap:6px;font-size:12px;}
+.donut-dot{width:10px;height:10px;border-radius:50%;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📊</div>
+  <span class="app-title">HR Analytics Platform</span>
+  <span class="mod-badge">MODULE 2</span>
+  <select class="dept-select" id="dept-filter" onchange="onDeptChange()">
+    <option value="">All Departments</option>
+    <option>Engineering</option><option>Sales</option><option>HR</option>
+    <option>Finance</option><option>Marketing</option><option>Operations</option><option>IT Support</option>
+  </select>
+</header>
+
+<nav class="nav">
+  <div class="tab active" onclick="switchTab('overview')">Overview</div>
+  <div class="tab" onclick="switchTab('attrition')">Attrition Risk</div>
+  <div class="tab" onclick="switchTab('performance')">Performance Forecast</div>
+  <div class="tab" onclick="switchTab('skillgap')">Skill Gap</div>
+  <div class="tab" onclick="switchTab('forecast')">Workforce Demand</div>
+</nav>
+
+<!-- OVERVIEW -->
+<div class="page active" id="page-overview">
+  <div id="ov-content"><div class="loading-msg"><span class="spinner"></span>Loading...</div></div>
+</div>
+
+<!-- ATTRITION -->
+<div class="page" id="page-attrition">
+  <div id="at-content"><div class="loading-msg"><span class="spinner"></span>Loading...</div></div>
+</div>
+
+<!-- PERFORMANCE -->
+<div class="page" id="page-performance">
+  <div id="pf-content"><div class="loading-msg"><span class="spinner"></span>Loading...</div></div>
+</div>
+
+<!-- SKILL GAP -->
+<div class="page" id="page-skillgap">
+  <div id="sg-content"><div class="loading-msg"><span class="spinner"></span>Loading...</div></div>
+</div>
+
+<!-- FORECAST -->
+<div class="page" id="page-forecast">
+  <div id="fc-content"><div class="loading-msg"><span class="spinner"></span>Loading...</div></div>
+</div>
+
+<script>
+let currentTab = 'overview';
+const loaded = {};
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active', ['overview','attrition','performance','skillgap','forecast'][i]===tab);
+  });
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  currentTab = tab;
+  loadTab(tab);
+}
+
+function onDeptChange() {
+  ['attrition','performance'].forEach(t => delete loaded[t]);
+  if (['attrition','performance'].includes(currentTab)) loadTab(currentTab);
+}
+
+async function loadTab(tab) {
+  if (loaded[tab]) return;
+  loaded[tab] = true;
+  const dept = document.getElementById('dept-filter').value;
+  const deptQ = dept ? `?dept=${encodeURIComponent(dept)}` : '';
+  const map = {
+    overview:'/api/overview',
+    attrition:'/api/attrition'+deptQ,
+    performance:'/api/performance'+deptQ,
+    skillgap:'/api/skill-gap',
+    forecast:'/api/forecast',
+  };
+  try {
+    const res = await fetch(map[tab]);
+    const data = await res.json();
+    renders[tab](data);
+  } catch(e) {
+    document.getElementById(tab.replace('attrition','at').replace('performance','pf').replace('skillgap','sg').replace('forecast','fc').replace('overview','ov')+'-content').innerHTML =
+      `<div class="loading-msg" style="color:var(--danger)">Error loading data: ${e.message}</div>`;
+  }
+}
+
+function pct(v,max){return Math.min(100,Math.round(v/max*100));}
+
+const renders = {
+overview(d) {
+  const maxDeptCount = Math.max(...Object.values(d.dept_counts));
+  const maxAttr = Math.max(...Object.values(d.dept_attrition_rates));
+  document.getElementById('ov-content').innerHTML = `
+  <div class="kpi-row cols-4">
+    <div class="kpi"><div class="kpi-val c-accent">${d.total_employees}</div><div class="kpi-lbl">Total Employees</div></div>
+    <div class="kpi"><div class="kpi-val c-danger">${d.attrition_rate}%</div><div class="kpi-lbl">Attrition Rate</div><div class="kpi-sub" style="color:var(--muted)">${d.attrition_count} employees left</div></div>
+    <div class="kpi"><div class="kpi-val c-warn">${d.high_risk_employees}</div><div class="kpi-lbl">High Risk Employees</div><div class="kpi-sub" style="color:var(--muted)">Attrition prob &gt; 60%</div></div>
+    <div class="kpi"><div class="kpi-val c-green">${d.avg_performance}</div><div class="kpi-lbl">Avg Performance Score</div><div class="kpi-sub" style="color:var(--muted)">Out of 5.0</div></div>
+  </div>
+  <div class="kpi-row cols-3">
+    <div class="kpi"><div class="kpi-val c-purple">₹${(d.avg_monthly_income/1000).toFixed(0)}K</div><div class="kpi-lbl">Avg Monthly Income</div></div>
+    <div class="kpi"><div class="kpi-val c-accent">${d.avg_tenure}y</div><div class="kpi-lbl">Avg Tenure</div></div>
+    <div class="kpi"><div class="kpi-val c-green">${(d.model_accuracy*100).toFixed(1)}%</div><div class="kpi-lbl">Model CV F1 Score</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Headcount by Department</div>
+      <div class="bar-chart">${Object.entries(d.dept_counts).sort((a,b)=>b[1]-a[1]).map(([dept,cnt])=>`
+        <div class="bar-row">
+          <div class="bar-label">${dept}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(cnt,maxDeptCount)}%;background:var(--accent)"></div></div>
+          <div class="bar-val">${cnt}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Attrition Rate by Department</div>
+      <div class="bar-chart">${Object.entries(d.dept_attrition_rates).sort((a,b)=>b[1]-a[1]).map(([dept,rate])=>`
+        <div class="bar-row">
+          <div class="bar-label">${dept}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(rate,maxAttr)}%;background:${rate>20?'var(--danger)':rate>12?'var(--warn)':'var(--a3)'}"></div></div>
+          <div class="bar-val">${rate}%</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Age Distribution</div>
+    <div class="bar-chart" style="flex-direction:row;align-items:flex-end;height:80px;gap:16px;padding:0 1rem;">
+      ${Object.entries(d.age_distribution).map(([grp,cnt])=>{
+        const h = Math.round(cnt/Math.max(...Object.values(d.age_distribution))*70);
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-size:11px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700">${cnt}</span>
+          <div style="width:100%;height:${h}px;background:var(--accent);border-radius:4px 4px 0 0;opacity:.7"></div>
+          <span style="font-size:11px;color:var(--muted)">${grp}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+},
+
+attrition(d) {
+  const riskColors = {critical:'var(--danger)',high:'var(--warn)',medium:'var(--accent)',low:'var(--a3)'};
+  document.getElementById('at-content').innerHTML = `
+  <div class="kpi-row cols-4">
+    <div class="kpi"><div class="kpi-val c-danger">${d.risk_distribution.critical||0}</div><div class="kpi-lbl">Critical Risk</div></div>
+    <div class="kpi"><div class="kpi-val c-warn">${d.risk_distribution.high||0}</div><div class="kpi-lbl">High Risk</div></div>
+    <div class="kpi"><div class="kpi-val c-accent">${d.risk_distribution.medium||0}</div><div class="kpi-lbl">Medium Risk</div></div>
+    <div class="kpi"><div class="kpi-val c-green">${d.risk_distribution.low||0}</div><div class="kpi-lbl">Low Risk</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Top Attrition Risk Factors</div>
+      <div class="bar-chart">${d.top_risk_factors.map(([feat,imp])=>`
+        <div class="bar-row">
+          <div class="bar-label" style="font-size:11px">${feat}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(imp*400)}%;background:var(--danger)"></div></div>
+          <div class="bar-val">${(imp*100).toFixed(1)}%</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Risk Level Distribution</div>
+      <div class="donut-row" style="margin-top:1rem;flex-direction:column;gap:12px">
+        ${Object.entries(d.risk_distribution).map(([level,count])=>`
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:12px;text-transform:capitalize">${level}</span>
+              <span style="font-size:12px;color:var(--muted)">${count} (${Math.round(count/d.total*100)}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round(count/d.total*100)}%;background:${riskColors[level]}"></div></div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Employee Attrition Risk — Top 50</div>
+    <div style="overflow-x:auto">
+    <table class="data-table">
+      <thead><tr>
+        <th>ID</th><th>Department</th><th>Role</th>
+        <th>Risk %</th><th>Risk Level</th><th>Satisfaction</th><th>Overtime</th><th>Income</th>
+      </tr></thead>
+      <tbody>${d.employees.slice(0,30).map(e=>`
+        <tr>
+          <td style="font-family:'Syne',sans-serif;color:var(--muted)">${e.employee_id}</td>
+          <td>${e.department}</td>
+          <td style="color:var(--muted)">${e.job_role}</td>
+          <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:${e.attrition_probability>70?'var(--danger)':e.attrition_probability>50?'var(--warn)':'var(--accent)'}">${e.attrition_probability}%</span></td>
+          <td><span class="risk-pill risk-${e.risk_level}">${e.risk_level}</span></td>
+          <td>${'★'.repeat(e.job_satisfaction)}${'☆'.repeat(4-e.job_satisfaction)}</td>
+          <td style="color:${e.overtime?'var(--danger)':'var(--a3)'}">${e.overtime?'Yes':'No'}</td>
+          <td>₹${(e.monthly_income/1000).toFixed(0)}K</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+},
+
+performance(d) {
+  const maxAvg = Math.max(...Object.values(d.dept_averages));
+  document.getElementById('pf-content').innerHTML = `
+  <div class="kpi-row cols-4">
+    <div class="kpi"><div class="kpi-val c-green">${d.performance_distribution['Exceptional']||0}</div><div class="kpi-lbl">Exceptional (≥4.5)</div></div>
+    <div class="kpi"><div class="kpi-val c-accent">${d.performance_distribution['Good']||0}</div><div class="kpi-lbl">Good (3.5–4.5)</div></div>
+    <div class="kpi"><div class="kpi-val c-warn">${d.performance_distribution['Average']||0}</div><div class="kpi-lbl">Average (2.5–3.5)</div></div>
+    <div class="kpi"><div class="kpi-val c-danger">${d.performance_distribution['Below Average']||0}</div><div class="kpi-lbl">Below Average (&lt;2.5)</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Predicted Performance by Department</div>
+      <div class="bar-chart">${Object.entries(d.dept_averages).sort((a,b)=>b[1]-a[1]).map(([dept,avg])=>`
+        <div class="bar-row">
+          <div class="bar-label">${dept}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(avg,maxAvg)}%;background:${avg>=4?'var(--a3)':avg>=3?'var(--accent)':'var(--warn)'}"></div></div>
+          <div class="bar-val">${avg}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Model Accuracy</div>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:.5rem">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">R² Score</span><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--a3)">${(d.model_r2*100).toFixed(1)}%</span></div>
+          <div class="bar-track" style="height:10px"><div class="bar-fill" style="width:${d.model_r2*100}%;background:var(--a3)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">Mean Absolute Error</span><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">${d.model_mae}</span></div>
+          <div style="font-size:11px;color:var(--muted)">Average prediction off by ${d.model_mae} points (out of 5.0)</div>
+        </div>
+        <div style="background:var(--s2);border-radius:8px;padding:.8rem;font-size:12px;color:var(--muted);line-height:1.6">
+          Algorithm: Gradient Boosting Regressor<br/>
+          Features: 17 employee attributes<br/>
+          Training set: 400 employees
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Performance Forecast — Top 50 Employees</div>
+    <div style="overflow-x:auto">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Department</th><th>Role</th><th>Current</th><th>Predicted</th><th>Trend</th><th>Training</th><th>Skill Gap</th></tr></thead>
+      <tbody>${d.employees.slice(0,30).map(e=>`
+        <tr>
+          <td style="font-family:'Syne',sans-serif;color:var(--muted)">${e.employee_id}</td>
+          <td>${e.department}</td>
+          <td style="color:var(--muted)">${e.job_role}</td>
+          <td style="font-family:'Syne',sans-serif">${e.current_performance}</td>
+          <td style="font-family:'Syne',sans-serif;font-weight:700;color:${e.predicted_performance>=4?'var(--a3)':e.predicted_performance>=3?'var(--accent)':'var(--warn)'}">${e.predicted_performance}</td>
+          <td class="trend-${e.trend}">${e.predicted_performance}</td>
+          <td>${e.training_times}x</td>
+          <td style="color:${e.skill_gap_count>2?'var(--danger)':'var(--muted)'}">${e.skill_gap_count} skills</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+},
+
+skillgap(d) {
+  const maxGap = Math.max(...d.global_top_gaps.map(g=>g.pct));
+  document.getElementById('sg-content').innerHTML = `
+  <div class="kpi-row cols-3">
+    <div class="kpi"><div class="kpi-val c-accent">${d.avg_gap_org}</div><div class="kpi-lbl">Avg Skill Gap (org-wide)</div></div>
+    <div class="kpi"><div class="kpi-val c-warn">${d.gap_severity['Minor (1-2)']}</div><div class="kpi-lbl">Minor Gap (1–2 skills)</div></div>
+    <div class="kpi"><div class="kpi-val c-danger">${d.gap_severity['Major (3+)']}</div><div class="kpi-lbl">Major Gap (3+ skills)</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Most Common Missing Skills (Org-wide)</div>
+      <div class="bar-chart">${d.global_top_gaps.map(g=>`
+        <div class="bar-row">
+          <div class="bar-label" style="font-size:11px">${g.skill}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(g.pct,maxGap)}%;background:var(--a2)"></div></div>
+          <div class="bar-val">${g.pct}%</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Gap Severity Distribution</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:.5rem">
+        ${Object.entries(d.gap_severity).map(([label,count])=>`
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px">${label}</span>
+            <span style="font-size:12px;color:var(--muted)">${count}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(count/500*100)}%;background:${label==='No gap'?'var(--a3)':label==='Minor (1-2)'?'var(--warn)':'var(--danger)'}"></div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Skill Gap by Department</div>
+    ${Object.entries(d.department_gaps).map(([dept,info])=>`
+    <div class="gap-dept">
+      <div class="gap-dept-header">
+        <span class="gap-dept-name">${dept}</span>
+        <span class="gap-avg">Avg gap: ${info.avg_gap} skills · ${info.total} employees</span>
+      </div>
+      <div class="skill-bars">${info.top_gaps.map(g=>`
+        <div class="skill-bar-row">
+          <div class="skill-name">${g.skill}</div>
+          <div class="skill-track"><div class="skill-fill" style="width:${g.pct}%"></div></div>
+          <div class="skill-pct">${g.pct}%</div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>
+`;
+},
+
+forecast(d) {
+  document.getElementById('fc-content').innerHTML = `
+  <div class="kpi-row cols-3">
+    <div class="kpi"><div class="kpi-val c-accent">${d.total_year1_hires}</div><div class="kpi-lbl">Hires Needed (Year 1)</div></div>
+    <div class="kpi"><div class="kpi-val c-warn">${d.forecasts[0].department}</div><div class="kpi-lbl">Highest Demand Dept</div></div>
+    <div class="kpi"><div class="kpi-val c-green">${d.forecasts.length}</div><div class="kpi-lbl">Departments Tracked</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+    ${d.forecasts.map(f=>`
+    <div class="forecast-card">
+      <div class="fc-header">
+        <span class="fc-dept">${f.department}</span>
+        <span class="fc-rate">Attrition: ${f.attrition_rate}% · Growth: +${f.growth_rate}%</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:.6rem">Current headcount: ${f.current_headcount}</div>
+      <div class="fc-years">
+        ${f.projections.map(p=>`
+        <div class="fc-year">
+          <div class="fc-year-lbl">${p.year}</div>
+          <div class="fc-year-val">+${p.hires_needed}</div>
+          <div class="fc-year-sub">${p.headcount} total</div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+};
+</script>
+<script>
+// Auto-load overview on page start
+window.addEventListener('DOMContentLoaded', () => loadTab('overview'));
+// Fix the skillgap/forecast render (they're inside the object, ensure closing)
+</script>
+</body>
+</html>

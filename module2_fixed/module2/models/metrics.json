@@ -1,0 +1,63 @@
+{
+  "attrition": {
+    "cv_f1": 0.728,
+    "cv_f1_std": 0.104,
+    "feature_importances": {
+      "Age": 0.04513621921434372,
+      "Monthly Income (K)": 0.025241227706641185,
+      "Years at Company": 0.33661659632226926,
+      "Years in Role": 0.09978881598042623,
+      "Overtime": 0.006136065509303708,
+      "Job Satisfaction": 0.04684130664138658,
+      "Env Satisfaction": 0.023423468803684278,
+      "Job Involvement": 0.008810294075326028,
+      "Work-Life Balance": 0.03334950442288794,
+      "Performance Rating": 0.006436109658078125,
+      "Training Times": 0.01681063180255113,
+      "Distance from Home": 0.031862790493826516,
+      "Num Companies": 0.2103950452898582,
+      "Promotions": 0.07562760648143617,
+      "Skill Gap Count": 0.01047762083559863,
+      "Department": 0.01407154741809523,
+      "Education": 0.008975149344287281
+    },
+    "top_features": [
+      [
+        "Years at Company",
+        0.33661659632226926
+      ],
+      [
+        "Num Companies",
+        0.2103950452898582
+      ],
+      [
+        "Years in Role",
+        0.09978881598042623
+      ],
+      [
+        "Promotions",
+        0.07562760648143617
+      ],
+      [
+        "Job Satisfaction",
+        0.04684130664138658
+      ],
+      [
+        "Age",
+        0.04513621921434372
+      ],
+      [
+        "Work-Life Balance",
+        0.03334950442288794
+      ],
+      [
+        "Distance from Home",
+        0.031862790493826516
+      ]
+    ]
+  },
+  "performance": {
+    "mae": 0.356,
+    "r2": 0.627
+  }
+}
